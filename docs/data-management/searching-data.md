@@ -148,6 +148,53 @@ class ProductTable extends PowerGridComponent
 }
 ```
 
+## Power search
+
+Give a filter a search key with `searchKey()` and users can apply it straight from the search input, e.g. `pizza price:>20 -stock:false`. Tokens with a declared key run through that filter, including its custom `builder()` closure and relation. The rest of the term stays a normal header search.
+
+```php [app/Livewire/ProductTable.php]
+use PowerComponents\LivewirePowerGrid\Facades\Filter;
+
+public function filters(): array
+{
+    return [
+        Filter::select('category_name', 'category_id')
+            ->dataSource(Category::all())
+            ->optionValue('id')
+            ->optionLabel('name')
+            ->searchKey('category'),
+
+        Filter::number('price')->searchKey('price'),
+
+        Filter::boolean('in_stock')->searchKey('stock'),
+
+        Filter::datepicker('created_at')->searchKey('created'),
+
+        Filter::inputText('name')->searchKey('name', ['name:pizza', '-name:"two words"']), // [!code highlight]
+    ];
+}
+```
+
+| Syntax | Meaning | Filter types |
+|---|---|---|
+| `key:value` | Equals (input text: contains) | all |
+| `key:a,b` | Any of | all |
+| `key:>n` `key:>=n` `key:<n` `key:<=n` | Comparison | number, date, datetime |
+| `key:a..b`, `key:a..`, `key:..b` | Inclusive range, either side open | number, date, datetime |
+| `-key:value` | Exclude | all |
+| `key:"two words"` | Quoted value, read literally | all |
+
+- Keys are case-insensitive and may contain letters, numbers, dots and underscores. `searchKey()` throws for anything else.
+- A date without a time covers its whole day.
+- A token with an unknown key, or a value the filter type cannot express (`stock:>1`), stays part of the text search.
+- Works with Eloquent, Query Builder and Collection datasources. With [Laravel Scout](#laravel-scout) the whole term still goes to the engine.
+
+### Search help panel
+
+When at least one filter has a search key, a help button appears next to the search input. Its panel lists each key with clickable examples that are added to the search. Pass examples as the second argument of `searchKey()`; without them PowerGrid derives two from the filter type.
+
+The panel text comes from the `power_search.help` and `power_search.hint` translation keys. Restyle it with the `header.search_box.help_*` theme tokens: `helpWrapper`, `helpButton`, `helpPanel`, `helpHint`, `helpItem`, `helpKey` and `helpExample` on the [`searchBox()` builder](/extending/custom-theme.html).
+
 ## Laravel Scout
 
 If `datasource()` returns a `Laravel\Scout\Builder`, PowerGrid prepends the header search term to the Scout query (`"{search},{existingQuery}"`). Column `searchable()` is not used for that path; Scout uses the model's index.
@@ -197,6 +244,7 @@ use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use PowerComponents\Turbine\Contracts\Context;
 use PowerComponents\Turbine\DataSource\Processors\Database\Handlers\SearchHandlerContract;
+use PowerComponents\Turbine\Support\PowerSearch;
 
 class SearchHandler implements SearchHandlerContract
 {
@@ -206,7 +254,8 @@ class SearchHandler implements SearchHandlerContract
 
     public function apply(EloquentBuilder|QueryBuilder $query): EloquentBuilder|QueryBuilder
     {
-        $search = $this->component->state()->search;
+        // The term without the power search tokens (key:value), which run as filters.
+        $search = PowerSearch::for($this->component)->text;
 
         if (empty($search)) {
             return $query;
