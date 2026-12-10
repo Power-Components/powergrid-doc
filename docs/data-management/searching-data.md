@@ -187,6 +187,7 @@ public function filters(): array
 - Keys are case-insensitive and may contain letters, numbers, dots and underscores. `searchKey()` throws for anything else.
 - A date without a time covers its whole day.
 - A token with an unknown key, or a value the filter type cannot express (`stock:>1`), stays part of the text search.
+- One search applies at most 20 values across all its tokens (`key:a,b` counts two); a token past that limit stays part of the text search.
 - Works with Eloquent, Query Builder and Collection datasources. With [Laravel Scout](#laravel-scout) the whole term still goes to the engine.
 
 ### Search help panel
