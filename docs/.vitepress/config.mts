@@ -165,6 +165,7 @@ export default defineConfig({
           { text: 'Searching Data', link: '/data-management/searching-data' },
           { text: 'Sorting Data', link: '/data-management/sorting-data' },
           { text: 'Editing Data', link: '/data-management/editing-data' },
+          { text: 'Inline Editing', link: '/data-management/inline-editing' },
           { text: 'Validating Data', link: '/data-management/validating-data' },
           { text: 'Summarizing Data', link: '/data-management/summarizing-data' },
           { text: 'Exporting Data', link: '/data-management/exporting-data' },

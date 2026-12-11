@@ -11,6 +11,10 @@ description: Edit cells in place with click-to-edit inputs and boolean toggle sw
 
 `editOnClick()` and `toggleable()` are [plugins](/extending/plugin-system.html). They render in the cell and dispatch updates to `onPluginUpdated()`. They do not auto-save: you persist the value yourself, so they work with any datasource.
 
+::: tip
+To validate and save cells to the model for you, use [Inline Editing](/data-management/inline-editing.html) (`editable()`).
+:::
+
 ## Edit on click
 
 Clicking a cell turns it into a contenteditable input. Enter submits. Escape discards. If the value is empty, a fallback can be shown.
