@@ -555,6 +555,59 @@ The Tailwind, DaisyUI, and Flux themes set the token for light and dark mode. Ch
 
 A background class on the cell itself, from [Body Attribute Classes](#body-attribute-classes), wins over both.
 
+## Resize Columns
+
+Call `resizableColumns()` in `setUp()` to let users drag the edge of a column header to change its width.
+
+```php [app/Livewire/ProductTable.php]
+public function setUp(): array
+{
+    $this->resizableColumns(); // [!code ++]
+
+    return [
+        PowerGrid::header()->showSearchInput(),
+        PowerGrid::footer()->showPerPage(),
+    ];
+}
+```
+
+Every data column gets a handle on the right edge of its header. Checkbox, detail and [Action Column](#action-column) cells have none.
+
+- Dragging resizes the column while the pointer moves, and a line marks the edge.
+- The width is saved when the pointer is released. The datasource is not queried again.
+- Titles and cells that do not fit end with an ellipsis.
+- Clicking the handle does not sort the column.
+- Widths are kept between 48 and 2000 pixels.
+
+| Input | Action |
+| --- | --- |
+| Drag the handle | Resize |
+| <kbd>←</kbd> / <kbd>→</kbd> on the focused handle | Narrower / wider by 10px |
+| <kbd>Shift</kbd> + <kbd>←</kbd> / <kbd>→</kbd> | Narrower / wider by 50px |
+| <kbd>Enter</kbd> or double click | Back to the natural width |
+| <kbd>Esc</kbd> while dragging | Cancel the drag |
+
+Widths are saved with the column order and visibility, so the `columns` item of [Persist State](/performance-and-look/persist-state.html) keeps them across visits (it is on by default). With `withoutPersist(['columns'])`, widths last only while the component lives.
+
+`resetColumns()` clears the widths and restores the declared order and visibility.
+
+[Sticky Columns](#sticky-columns) can be resized too: the columns pinned after them move with the new width.
+
+### Handle and Line Classes
+
+The handle and the line come from the `cols.resize_handle` and `cols.resize_line` tokens. The Tailwind, DaisyUI, and Flux themes set both. Change them with [Theme Overrides](/powergrid/configuration-options.html#theme-overrides):
+
+```php [config/livewire-powergrid.php]
+'theme_overrides' => [
+    'cols' => [
+        'resize_handle' => 'absolute inset-y-0 end-0 z-10 w-2 cursor-col-resize touch-none select-none outline-none focus-visible:bg-blue-500/40',
+        'resize_line' => 'pointer-events-none absolute inset-y-0 z-20 w-0.5 -translate-x-1/2 bg-blue-500',
+    ],
+],
+```
+
+Keep `absolute` on both: the handle sits inside the header cell and the line spans the table.
+
 ## Responsive Fixed Columns
 
 With [Responsive Layout](/performance-and-look/responsive-layout.html), `PowerGrid::responsive()->fixedColumns()` replaces the default fixed list (`id`, `checkbox`, and `actions`). Pass every field you want to keep visible.
