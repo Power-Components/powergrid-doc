@@ -82,6 +82,48 @@ class ProductTable extends PowerGridComponent
 }
 ```
 
+## Cursor Pagination
+
+Chain `cursorPagination()` on `PowerGrid::footer()` to page with Laravel's [cursor paginator](https://laravel.com/docs/pagination#cursor-pagination). Instead of an offset, each page starts after the last row of the previous one. Deep pages stay fast on large tables, and no `count` query runs.
+
+```php [app/Livewire/ProductTable.php]
+use PowerComponents\LivewirePowerGrid\PowerGridComponent;
+use PowerComponents\LivewirePowerGrid\Facades\PowerGrid; // [!code ++]
+
+class ProductTable extends PowerGridComponent
+{
+    public function setUp(): array
+    {
+        return [
+            PowerGrid::footer()// [!code ++]
+                ->showPerPage(perPage: 25, perPageValues: [25, 50, 100])// [!code ++]
+                ->cursorPagination(), // [!code ++]
+        ];
+    }
+}
+```
+
+Without a total, the footer shows only **Previous** and **Next** buttons: no page numbers, and no [record count](#record-count) even when `showRecordCount()` is set. The per-page dropdown still works.
+
+- **Order.** A cursor needs a unique order, so PowerGrid adds the primary key as the last sort, in the direction of the current sort. Rows that share a sort value are never repeated or skipped.
+- **Sorting.** Changing the sort starts over from the first page, since the cursor holds the values of the old sort.
+- **URL.** The cursor uses the [page name](#url-page-parameter) set with `pageName()`.
+- **Datasources.** Only Eloquent and Query Builder datasources page by cursor. Collection and [Laravel Scout](/data-management/searching-data.html#laravel-scout) datasources, and the "All" per-page option (`0`), keep the regular paginator.
+
+::: warning
+Laravel's cursor paginator has its own limits on the order: sort columns must not contain `null` values, and sorting by an expression needs that expression aliased in the `select`. See [Cursor vs. Offset Pagination](https://laravel.com/docs/pagination#cursor-vs-offset-pagination).
+:::
+
+A [custom pagination view](#custom-pagination-component) receives a cursor paginator here. Link its buttons with `previousCursor()` and `nextCursor()`:
+
+```blade [resources/views/components/pagination.blade.php]
+@if ($paginator->nextCursor())
+    <button wire:click="setPage('{{ $paginator->nextCursor()->encode() }}', '{{ $paginator->getCursorName() }}')">
+        Next
+    </button>
+@endif
+```
+
 ## URL Page Parameter
 
 `pageName()` changes the query-string key (default `page`). Use it when two tables share a page so their paginators do not collide. Non-alphanumeric characters are stripped; an empty result falls back to `page`.

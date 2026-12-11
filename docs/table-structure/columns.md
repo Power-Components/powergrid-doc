@@ -496,6 +496,65 @@ Placeholders use `{{ key }}`. Missing template names render nothing.
 
 See [Toggle Column Visibility](/table-structure/header-and-footer.html#toggle-column-visibility) for the header button. Use [`hidden()`](#hide-column) to hide a column in code, and [Exclude Columns From Exporting](/data-management/exporting-data.html#excluding-columns-from-export) to omit columns from export files.
 
+## Sticky Columns
+
+`sticky()` keeps a column in view while the table scrolls horizontally. Pin an identifier on the left and the row buttons on the right, and wide tables stay readable.
+
+```php [app/Livewire/ProductTable.php]
+use PowerComponents\LivewirePowerGrid\Column;
+
+public function columns(): array
+{
+    return [
+        Column::make('ID', 'id')
+            ->sticky(), // [!code ++]
+        Column::make('Name', 'name')
+            ->sticky(), // [!code ++]
+        Column::make('Description', 'description'),
+        Column::make('Price', 'price'),
+        Column::action('Action')
+            ->sticky(), // [!code ++]
+    ];
+}
+```
+
+Columns only stick when the table is wider than its container, so the container scrolls.
+
+| Call | Side |
+| --- | --- |
+| `sticky()` | Left; right for an [Action Column](#action-column) |
+| `sticky('left')` | Left |
+| `sticky('right')` | Right |
+| `sticky(false)` | Not pinned |
+
+Left columns stack in header order: each one sits after the left columns before it. The browser measures the header widths, so the offsets follow columns that grow or shrink, and rows re-rendered by [Hot Zones](/extending/partials-and-hot-zones.html) keep them.
+
+When the table has a [checkbox column](/table-structure/bulk-actions.html#enable-checkboxes) and at least one left column is sticky, the checkbox is pinned first.
+
+Right columns are not stacked: each one sits at the right edge. Pin only one column to the right.
+
+### Backgrounds
+
+Pinned cells need a background, or the scrolling cells show through them:
+
+- Header cells take the first background found above them, usually the `thead`.
+- Body cells take their row's background, so hover and striped rows still apply.
+- Rows without a background of their own use the `table.layout.sticky` token, which sets the `--pg-sticky-bg` CSS variable.
+
+The Tailwind, DaisyUI, and Flux themes set the token for light and dark mode. Change it with [Theme Overrides](/powergrid/configuration-options.html#theme-overrides):
+
+```php [config/livewire-powergrid.php]
+'theme_overrides' => [
+    'table' => [
+        'layout' => [
+            'sticky' => '[--pg-sticky-bg:var(--color-white)] [&_tbody_tr:hover]:[--pg-sticky-bg:var(--color-zinc-50)]',
+        ],
+    ],
+],
+```
+
+A background class on the cell itself, from [Body Attribute Classes](#body-attribute-classes), wins over both.
+
 ## Responsive Fixed Columns
 
 With [Responsive Layout](/performance-and-look/responsive-layout.html), `PowerGrid::responsive()->fixedColumns()` replaces the default fixed list (`id`, `checkbox`, and `actions`). Pass every field you want to keep visible.
