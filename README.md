@@ -6,12 +6,15 @@
 
 # PowerGrid Doc
 
-Documentation for [Livewire PowerGrid](https://github.com/Power-Components/livewire-powergrid) 7.x.
+> [!IMPORTANT]
+> **This repository is archived.** The PowerGrid documentation moved to the Power Components site:
+>
+> - 📚 Read it at **https://powercomponents.netlify.app/powergrid**
+> - ✏️ Suggest changes in **[Power-Components/powercomponents](https://github.com/Power-Components/powercomponents)**
+>
+> Old links to livewire-powergrid.com redirect to the new site.
 
-```bash
-npm install
-npm run docs:dev
-```
+This repository kept the documentation of [Livewire PowerGrid](https://github.com/Power-Components/livewire-powergrid) up to 7.x. It stays here, read-only, for reference.
 
 ## Support
 
