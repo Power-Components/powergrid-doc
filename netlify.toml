@@ -63,3 +63,73 @@
   from = "/get-started/troubleshooting.html"
   to = "/6.x/get-started/troubleshooting.html"
   status = 301
+
+# The 7.x docs moved to the Power Components site. /6.x/* and the images used by the
+# READMEs (/sponsors/*, /screenshot.png) stay here. Keep these rules last: the first
+# match wins, and the 6.x pages above share some of these folders.
+# force: the 7.x pages still exist in this build. 302 until checked in production, then 301.
+[[redirects]]
+  from = "/"
+  to = "https://powercomponents.netlify.app/powergrid"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/powergrid/*"
+  to = "https://powercomponents.netlify.app/powergrid/:splat"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/build-with-ai/*"
+  to = "https://powercomponents.netlify.app/powergrid/build-with-ai/:splat"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/community-and-support/*"
+  to = "https://powercomponents.netlify.app/powergrid/community-and-support/:splat"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/data-management/*"
+  to = "https://powercomponents.netlify.app/powergrid/data-management/:splat"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/extending/*"
+  to = "https://powercomponents.netlify.app/powergrid/extending/:splat"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/get-started/*"
+  to = "https://powercomponents.netlify.app/powergrid/get-started/:splat"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/performance-and-look/*"
+  to = "https://powercomponents.netlify.app/powergrid/performance-and-look/:splat"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/powergrid-lite/*"
+  to = "https://powercomponents.netlify.app/powergrid/powergrid-lite/:splat"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/release-notes-and-upgrade/*"
+  to = "https://powercomponents.netlify.app/powergrid/release-notes-and-upgrade/:splat"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/table-structure/*"
+  to = "https://powercomponents.netlify.app/powergrid/table-structure/:splat"
+  status = 302
+  force = true
