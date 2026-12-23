@@ -40,7 +40,7 @@ export default defineConfig({
         items: [
           {
             text: '7.x (latest)',
-            link: 'https://livewire-powergrid.com/',
+            link: 'https://powercomponents.netlify.app/powergrid',
             target: '_self'
           },
           {
@@ -153,6 +153,6 @@ export default defineConfig({
     }
   },
   sitemap: {
-    hostname: 'https://livewire-powergrid.com/6.x/'
+    hostname: 'https://livewire-powergrid.netlify.app/6.x/'
   }
 })
